@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nolan Savatier - Développeur informatique</title>
+    <meta name="description" content="Nolan Savatier, développeur informatique en BUT Informatique 3e année à l'IUT de Laval, alternant développeur middleware chez Groupe Gruau.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav-container" aria-label="Navigation principale">
+            <a href="./" class="logo"><span class="logo-mark">NS</span> Nolan Savatier</a>
+            <a class="btn btn-secondary" href="https://nolansvt.github.io/">Voir le portfolio</a>
+        </nav>
+    </header>
+    <main>
+        <section class="chess-hero" id="top" aria-label="Présentation sur un échiquier">
+            <div class="chess-layout">
+                <div class="chess-side">
+                    <div class="chess-cards" aria-live="polite">
+                        <article class="chess-card" id="piece-king" data-type="king" data-square="e1">
+                            <p class="chess-piece-name"><span aria-hidden="true">♚</span> Le Roi : qui je suis</p>
+                            <h1>Nolan Savatier</h1>
+                            <p>Développeur informatique, en 3e année de BUT Informatique à l'IUT de Laval. En alternance chez Groupe Gruau jusqu'en août 2027.</p>
+                            <div class="chess-card-links">
+                                <a class="btn btn-primary" href="https://nolansvt.github.io/CV_Nolan_Savatier.pdf" target="_blank" rel="noopener">Télécharger mon CV</a>
+                                <a class="btn btn-secondary" href="https://nolansvt.github.io/#about">En savoir plus</a>
+                            </div>
+                        </article>
+                        <article class="chess-card" id="piece-rook" data-type="rook" data-square="a1" hidden>
+                            <p class="chess-piece-name"><span aria-hidden="true">♜</span> La Tour : mon parcours</p>
+                            <h2>Des bases solides</h2>
+                            <ul class="chess-list">
+                                <li><b>2026 - 2027</b> Alternance chez Groupe Gruau, Laval</li>
+                                <li><b>2026</b> Stage de développeur IA chez polaRYSE, Lorient</li>
+                                <li><b>2024 - 2027</b> BUT Informatique, IUT de Laval</li>
+                            </ul>
+                            <div class="chess-card-links"><a class="btn btn-secondary" href="https://nolansvt.github.io/#parcours">Voir mon parcours</a></div>
+                        </article>
+                        <article class="chess-card" id="piece-knight" data-type="knight" data-square="c3" hidden>
+                            <p class="chess-piece-name"><span aria-hidden="true">♞</span> Le Cavalier : l'entreprise</p>
+                            <h2>Apprendre à sauter les obstacles</h2>
+                            <p>Le cavalier est la seule pièce qui passe par-dessus les autres. En entreprise, j'ai appris à contourner les difficultés : adapter une IA au vocabulaire de la voile chez polaRYSE, faire dialoguer les logiciels de Gruau.</p>
+                            <div class="chess-card-links"><a class="btn btn-secondary" href="https://nolansvt.github.io/experience.html">Ce que j'ai appris en entreprise</a></div>
+                        </article>
+                        <article class="chess-card" id="piece-queen" data-type="queen" data-square="d1" hidden>
+                            <p class="chess-piece-name"><span aria-hidden="true">♛</span> La Dame : mes compétences</p>
+                            <h2>La pièce qui va partout</h2>
+                            <p>Comme la dame, j'aime pouvoir aller dans toutes les directions : du backend au frontend, des bases de données à l'IA.</p>
+                            <ul class="chips"><li>Python</li><li>Java</li><li>JavaScript</li><li>FastAPI</li><li>Django</li><li>React</li><li>SQL</li><li>AWS</li></ul>
+                            <div class="chess-card-links"><a class="btn btn-secondary" href="https://nolansvt.github.io/#skills">Toutes mes compétences</a></div>
+                        </article>
+                        <article class="chess-card" id="piece-bishop" data-type="bishop" data-square="f4" hidden>
+                            <p class="chess-piece-name"><span aria-hidden="true">♝</span> Le Fou : mes projets</p>
+                            <h2>Des projets en diagonale</h2>
+                            <p>Le fou avance de biais. Mes projets personnels aussi : ils partent souvent d'une passion plutôt que d'un cours.</p>
+                            <ul class="chess-list">
+                                <li>Une IA qui reconnaît les animaux sauvages et montre pourquoi</li>
+                                <li>Un analyseur de mes parties d'échecs avec Stockfish</li>
+                                <li>Un quiz d'anglais qui s'adapte à mes erreurs</li>
+                            </ul>
+                            <div class="chess-card-links"><a class="btn btn-secondary" href="https://nolansvt.github.io/#projects">Voir mes projets</a></div>
+                        </article>
+                        <article class="chess-card" id="piece-pawn" data-type="pawn" data-square="e4" hidden>
+                            <p class="chess-piece-name"><span aria-hidden="true">♟</span> Le Pion : en dehors du code</p>
+                            <h2>Avancer case par case</h2>
+                            <p>Un pion qui avance assez loin peut devenir une dame. En dehors du code : 4 ans d'athlétisme, du volley, du bénévolat aux Restos du Cœur, et beaucoup de parties d'échecs.</p>
+                            <div class="chess-card-links"><a class="btn btn-secondary" href="https://nolansvt.github.io/#interests">En dehors du code</a></div>
+                        </article>
+                    </div>
+
+                    <div class="chess-controls">
+                        <button type="button" class="chess-arrow" id="chessPrev">Pièce précédente</button>
+                        <ol class="chess-dots" aria-label="Choisir une pièce">
+                            <li><button type="button" data-index="0" aria-label="Le Roi : qui je suis">♚</button></li>
+                            <li><button type="button" data-index="1" aria-label="La Tour : mon parcours">♜</button></li>
+                            <li><button type="button" data-index="2" aria-label="Le Cavalier : l'entreprise">♞</button></li>
+                            <li><button type="button" data-index="3" aria-label="La Dame : mes compétences">♛</button></li>
+                            <li><button type="button" data-index="4" aria-label="Le Fou : mes projets">♝</button></li>
+                            <li><button type="button" data-index="5" aria-label="Le Pion : en dehors du code">♟</button></li>
+                        </ol>
+                        <button type="button" class="chess-arrow chess-arrow--next" id="chessNext">Pièce suivante</button>
+                    </div>
+                    <p class="chess-help"><span id="chessCount">1 / 6</span>. Cliquez sur une pièce ou utilisez les flèches du clavier. <a href="https://nolansvt.github.io/#about">Voir tout le portfolio</a></p>
+                </div>
+
+                <div class="chess-stage" id="chessStage">
+                    <canvas id="chessCanvas" aria-hidden="true"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="chess-ui.js"></script>
+    <script type="module" src="chess-scene.js"></script>
+</body>
+</html>
