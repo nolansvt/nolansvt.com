@@ -1,13 +1,7 @@
 // Échiquier et pièces, construits en géométrie simple (aucun modèle à télécharger).
 import * as THREE from 'three';
-
-const PALETTE = {
-    lightSquare: 0xe9e6df,
-    darkSquare: 0x4d6283,
-    frame: 0x3a2a20,
-    white: 0xf1ece2,
-    black: 0x161b26,
-};
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { WOODS, woodTextures, boardTextures } from './textures.js';
 
 // Position après 1.e4 e5 2.Fc4 Cc6 : une ouverture italienne qui commence.
 const POSITION = {
@@ -120,14 +114,27 @@ const BUILDERS = {
     },
 };
 
+// Buis pour les blancs, ébène pour les noirs : fil du bois vertical, finition vernie.
+let pieceWoods = null;
+function pieceWood(color) {
+    if (!pieceWoods) {
+        pieceWoods = {
+            white: woodTextures(WOODS.boxwood, { size: 256, seed: 41, rotation: Math.PI / 2, repeat: [2, 1] }),
+            black: woodTextures(WOODS.ebony, { size: 256, seed: 43, rotation: Math.PI / 2, repeat: [2, 1] }),
+        };
+    }
+    return pieceWoods[color];
+}
+
 function buildPiece(type, color) {
-    // Bois verni : une couche brillante par-dessus une base plus mate.
+    const wood = pieceWood(color);
     const material = new THREE.MeshPhysicalMaterial({
-        color: color === 'white' ? PALETTE.white : PALETTE.black,
-        roughness: color === 'white' ? 0.42 : 0.3,
-        clearcoat: 0.8,
-        clearcoatRoughness: 0.18,
-        sheen: color === 'white' ? 0.3 : 0,
+        map: wood.map,
+        bumpMap: wood.bumpMap,
+        bumpScale: 0.4,
+        roughness: color === 'white' ? 0.45 : 0.32,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.12,
         emissive: 0x2450e6,
         emissiveIntensity: 0,
     });
@@ -145,22 +152,22 @@ function buildPiece(type, color) {
 
 export function buildChessSet() {
     const board = new THREE.Group();
-    const light = new THREE.MeshPhysicalMaterial({ color: PALETTE.lightSquare, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.25 });
-    const dark = new THREE.MeshPhysicalMaterial({ color: PALETTE.darkSquare, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.25 });
-    const squareGeometry = new THREE.BoxGeometry(1, 0.12, 1);
-    for (let file = 0; file < 8; file += 1) {
-        for (let rank = 0; rank < 8; rank += 1) {
-            const square = new THREE.Mesh(squareGeometry, (file + rank) % 2 === 0 ? dark : light);
-            square.position.set(file - 3.5, 0, 3.5 - rank);
-            square.receiveShadow = true;
-            board.add(square);
-        }
-    }
-    const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(9, 0.3, 9),
-        new THREE.MeshPhysicalMaterial({ color: PALETTE.frame, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.2 }),
+    const marquetry = boardTextures();
+    const surface = new THREE.Mesh(
+        new THREE.PlaneGeometry(8, 8),
+        new THREE.MeshPhysicalMaterial({ map: marquetry.map, bumpMap: marquetry.bumpMap, bumpScale: 0.5, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.1 }),
     );
-    frame.position.y = -0.1;
+    surface.rotation.x = -Math.PI / 2;
+    surface.position.y = 0.061;
+    surface.receiveShadow = true;
+    board.add(surface);
+
+    const walnut = woodTextures(WOODS.darkWalnut, { size: 512, seed: 17 });
+    const frame = new THREE.Mesh(
+        new RoundedBoxGeometry(9.2, 0.42, 9.2, 4, 0.12),
+        new THREE.MeshPhysicalMaterial({ map: walnut.map, bumpMap: walnut.bumpMap, bumpScale: 0.6, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.15 }),
+    );
+    frame.position.y = -0.17;
     frame.castShadow = true;
     frame.receiveShadow = true;
     board.add(frame);

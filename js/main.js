@@ -31,51 +31,16 @@ function giveUp(reason, error) {
 }
 
 async function loadModules() {
-    const [THREE, chess, room, env, composerMod, renderMod, aoMod, outputMod] = await Promise.all([
+    const [THREE, chess, room, env, render] = await Promise.all([
         import('three'),
         import('./pieces.js'),
         import('./room.js'),
         import('three/addons/environments/RoomEnvironment.js'),
-        import('three/addons/postprocessing/EffectComposer.js'),
-        import('three/addons/postprocessing/RenderPass.js'),
-        import('three/addons/postprocessing/GTAOPass.js'),
-        import('three/addons/postprocessing/OutputPass.js'),
+        import('./render.js'),
     ]);
-    return { THREE, chess, room, RoomEnvironment: env.RoomEnvironment, EffectComposer: composerMod.EffectComposer,
-        RenderPass: renderMod.RenderPass, GTAOPass: aoMod.GTAOPass, OutputPass: outputMod.OutputPass };
+    return { THREE, chess, room, render, RoomEnvironment: env.RoomEnvironment };
 }
 
-// Rendu : ombres douces, reflets d'une pièce virtuelle et ombres de contact (sur ordinateur).
-function createRenderer(m, canvas) {
-    const { THREE } = m;
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
-    return renderer;
-}
-
-function createComposer(m, renderer, scene, camera) {
-    if (window.innerWidth < DESKTOP_MIN_WIDTH) return null;
-    try {
-        const composer = new m.EffectComposer(renderer);
-        composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-        composer.addPass(new m.RenderPass(scene, camera));
-        const ao = new m.GTAOPass(scene, camera, window.innerWidth, window.innerHeight);
-        ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.5, scale: 1.1 });
-        ao.blendIntensity = 0.9;
-        composer.addPass(ao);
-        composer.addPass(new m.OutputPass());
-        return composer;
-    } catch (error) {
-        console.warn('Ombres de contact désactivées :', error);
-        return null;
-    }
-}
-
-// Place la bulle à côté de la pièce (ordinateur) ou en bas de l'écran (téléphone).
 // Trait qui relie la pièce (point de départ) au bord de la bulle.
 function drawLeader(leader, fromX, fromY, toX, toY) {
     const length = Math.hypot(toX - fromX, toY - fromY);
@@ -84,6 +49,7 @@ function drawLeader(leader, fromX, fromY, toX, toY) {
     leader.style.transform = `translate(${fromX}px, ${fromY}px) rotate(${angle}rad)`;
 }
 
+// Place la bulle à côté de la pièce (ordinateur) ou en bas de l'écran (téléphone).
 function createBubblePlacer(tour, leader) {
     return function place(anchorX, anchorY, width, height) {
         const box = tour.getBoundingClientRect();
@@ -122,7 +88,7 @@ async function start() {
     const tour = document.getElementById('tour');
     let renderer;
     try {
-        renderer = createRenderer(m, canvas);
+        renderer = m.render.createRenderer(canvas);
     } catch (error) {
         giveUp('WebGL', error);
         return;
@@ -132,10 +98,10 @@ async function start() {
     room.buildRoomScene(scene);
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new m.RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.55;
+    scene.environmentIntensity = 0.3;
 
     const { board, pieces, occupancy } = chess.buildChessSet();
-    board.position.set(BOARD_OFFSET.x, room.TABLE_TOP_Y + 0.25, BOARD_OFFSET.z);
+    board.position.set(BOARD_OFFSET.x, room.TABLE_TOP_Y + 0.38, BOARD_OFFSET.z);
     board.rotation.y = BOARD_TILT;
     scene.add(board);
 
@@ -159,7 +125,7 @@ async function start() {
     board.add(ring);
 
     const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 200);
-    const composer = createComposer(m, renderer, scene, camera);
+    const pipeline = m.render.createPipeline(renderer, scene, camera);
     const placeBubble = createBubblePlacer(tour, document.getElementById('leader'));
     const rig = { target: new THREE.Vector3(), theta: 0, phi: 0, radius: 0 };
     const goal = { target: new THREE.Vector3(), theta: 0, phi: 0, radius: 0 };
@@ -200,7 +166,7 @@ async function start() {
         const height = sceneBox.clientHeight;
         if (!width || !height) return;
         renderer.setSize(width, height, false);
-        if (composer) composer.setSize(width, height);
+        pipeline.setSize(width, height);
         camera.aspect = width / height;
         // On décale l'image pour laisser la place à la bulle :
         // la pièce passe à gauche sur ordinateur, en haut sur téléphone.
@@ -240,6 +206,7 @@ async function start() {
 
     const clock = new THREE.Clock();
     const anchor = new THREE.Vector3();
+    const focusPoint = new THREE.Vector3();
 
     function animatePieces(ease, time) {
         tourPieces.forEach((piece, index) => {
@@ -247,7 +214,7 @@ async function start() {
             const lift = isSelected ? LIFT_SELECTED : index === hovered ? LIFT_HOVER : 0;
             piece.userData.lift += (lift - piece.userData.lift) * ease;
             piece.position.y = piece.userData.baseY + piece.userData.lift;
-            const glow = isSelected ? 0.35 : index === hovered ? 0.18 : 0;
+            const glow = isSelected ? 0.06 : index === hovered ? 0.04 : 0;
             const material = piece.userData.material;
             material.emissiveIntensity += (glow - material.emissiveIntensity) * ease;
         });
@@ -284,8 +251,8 @@ async function start() {
         camera.lookAt(rig.target);
 
         animatePieces(ease, clock.elapsedTime);
-        if (composer) composer.render();
-        else renderer.render(scene, camera);
+        pipeline.setFocus(camera.position.distanceTo(focusPoint.copy(rig.target)));
+        pipeline.render();
         updateBubble();
     }
     frame();
