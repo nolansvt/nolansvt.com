@@ -4,97 +4,136 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nolan Savatier - Développeur informatique</title>
-    <meta name="description" content="Nolan Savatier, développeur informatique en BUT Informatique 3e année à l'IUT de Laval, alternant développeur middleware chez Groupe Gruau.">
-    <link rel="stylesheet" href="styles.css">
+    <meta name="description" content="Nolan Savatier, développeur informatique en 3e année de BUT Informatique à l'IUT de Laval, en alternance chez Groupe Gruau.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=1">
+    <script type="importmap">
+        { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+    </script>
 </head>
 <body>
-    <header class="header">
-        <nav class="nav-container" aria-label="Navigation principale">
-            <a href="./" class="logo"><span class="logo-mark">NS</span> Nolan Savatier</a>
-            <a class="btn btn-secondary" href="https://nolansvt.github.io/">Voir le portfolio</a>
-        </nav>
+    <div class="scene" id="scene" aria-hidden="true">
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <header class="bar">
+        <a class="brand" href="./"><span class="brand-mark">NS</span> <span class="brand-name">Nolan Savatier</span></a>
+        <div class="bar-actions">
+            <button type="button" class="bar-link" id="readToggle" aria-pressed="false">Tout lire d'un coup</button>
+            <a class="bar-cv" href="CV_Nolan_Savatier.pdf" target="_blank" rel="noopener">CV</a>
+        </div>
     </header>
-    <main>
-        <section class="chess-hero" id="top" aria-label="Présentation sur un échiquier">
-            <div class="chess-layout">
-                <div class="chess-side">
-                    <div class="chess-cards" aria-live="polite">
-                        <article class="chess-card" id="piece-king" data-type="king" data-square="e1">
-                            <p class="chess-piece-name"><span aria-hidden="true">♚</span> Le Roi : qui je suis</p>
-                            <h1>Nolan Savatier</h1>
-                            <p>Développeur informatique, en 3e année de BUT Informatique à l'IUT de Laval. En alternance chez Groupe Gruau jusqu'en août 2027.</p>
-                            <div class="chess-card-links">
-                                <a class="btn btn-primary" href="https://nolansvt.github.io/CV_Nolan_Savatier.pdf" target="_blank" rel="noopener">Télécharger mon CV</a>
-                                <a class="btn btn-secondary" href="https://nolansvt.github.io/#about">En savoir plus</a>
-                            </div>
-                        </article>
-                        <article class="chess-card" id="piece-rook" data-type="rook" data-square="a1" hidden>
-                            <p class="chess-piece-name"><span aria-hidden="true">♜</span> La Tour : mon parcours</p>
-                            <h2>Des bases solides</h2>
-                            <ul class="chess-list">
-                                <li><b>2026 - 2027</b> Alternance chez Groupe Gruau, Laval</li>
-                                <li><b>2026</b> Stage de développeur IA chez polaRYSE, Lorient</li>
-                                <li><b>2024 - 2027</b> BUT Informatique, IUT de Laval</li>
-                            </ul>
-                            <div class="chess-card-links"><a class="btn btn-secondary" href="https://nolansvt.github.io/#parcours">Voir mon parcours</a></div>
-                        </article>
-                        <article class="chess-card" id="piece-knight" data-type="knight" data-square="c3" hidden>
-                            <p class="chess-piece-name"><span aria-hidden="true">♞</span> Le Cavalier : l'entreprise</p>
-                            <h2>Apprendre à sauter les obstacles</h2>
-                            <p>Le cavalier est la seule pièce qui passe par-dessus les autres. En entreprise, j'ai appris à contourner les difficultés : adapter une IA au vocabulaire de la voile chez polaRYSE, faire dialoguer les logiciels de Gruau.</p>
-                            <div class="chess-card-links"><a class="btn btn-secondary" href="https://nolansvt.github.io/experience.html">Ce que j'ai appris en entreprise</a></div>
-                        </article>
-                        <article class="chess-card" id="piece-queen" data-type="queen" data-square="d1" hidden>
-                            <p class="chess-piece-name"><span aria-hidden="true">♛</span> La Dame : mes compétences</p>
-                            <h2>La pièce qui va partout</h2>
-                            <p>Comme la dame, j'aime pouvoir aller dans toutes les directions : du backend au frontend, des bases de données à l'IA.</p>
-                            <ul class="chips"><li>Python</li><li>Java</li><li>JavaScript</li><li>FastAPI</li><li>Django</li><li>React</li><li>SQL</li><li>AWS</li></ul>
-                            <div class="chess-card-links"><a class="btn btn-secondary" href="https://nolansvt.github.io/#skills">Toutes mes compétences</a></div>
-                        </article>
-                        <article class="chess-card" id="piece-bishop" data-type="bishop" data-square="f4" hidden>
-                            <p class="chess-piece-name"><span aria-hidden="true">♝</span> Le Fou : mes projets</p>
-                            <h2>Des projets en diagonale</h2>
-                            <p>Le fou avance de biais. Mes projets personnels aussi : ils partent souvent d'une passion plutôt que d'un cours.</p>
-                            <ul class="chess-list">
-                                <li>Une IA qui reconnaît les animaux sauvages et montre pourquoi</li>
-                                <li>Un analyseur de mes parties d'échecs avec Stockfish</li>
-                                <li>Un quiz d'anglais qui s'adapte à mes erreurs</li>
-                            </ul>
-                            <div class="chess-card-links"><a class="btn btn-secondary" href="https://nolansvt.github.io/#projects">Voir mes projets</a></div>
-                        </article>
-                        <article class="chess-card" id="piece-pawn" data-type="pawn" data-square="e4" hidden>
-                            <p class="chess-piece-name"><span aria-hidden="true">♟</span> Le Pion : en dehors du code</p>
-                            <h2>Avancer case par case</h2>
-                            <p>Un pion qui avance assez loin peut devenir une dame. En dehors du code : 4 ans d'athlétisme, du volley, du bénévolat aux Restos du Cœur, et beaucoup de parties d'échecs.</p>
-                            <div class="chess-card-links"><a class="btn btn-secondary" href="https://nolansvt.github.io/#interests">En dehors du code</a></div>
-                        </article>
-                    </div>
 
-                    <div class="chess-controls">
-                        <button type="button" class="chess-arrow" id="chessPrev">Pièce précédente</button>
-                        <ol class="chess-dots" aria-label="Choisir une pièce">
-                            <li><button type="button" data-index="0" aria-label="Le Roi : qui je suis">♚</button></li>
-                            <li><button type="button" data-index="1" aria-label="La Tour : mon parcours">♜</button></li>
-                            <li><button type="button" data-index="2" aria-label="Le Cavalier : l'entreprise">♞</button></li>
-                            <li><button type="button" data-index="3" aria-label="La Dame : mes compétences">♛</button></li>
-                            <li><button type="button" data-index="4" aria-label="Le Fou : mes projets">♝</button></li>
-                            <li><button type="button" data-index="5" aria-label="Le Pion : en dehors du code">♟</button></li>
-                        </ol>
-                        <button type="button" class="chess-arrow chess-arrow--next" id="chessNext">Pièce suivante</button>
-                    </div>
-                    <p class="chess-help"><span id="chessCount">1 / 6</span>. Cliquez sur une pièce ou utilisez les flèches du clavier. <a href="https://nolansvt.github.io/#about">Voir tout le portfolio</a></p>
-                </div>
+    <main class="tour" id="tour">
+        <article class="stop" data-piece="e1" aria-labelledby="t-moi">
+            <p class="stop-piece"><span aria-hidden="true">♔</span> Le roi blanc</p>
+            <h1 id="t-moi">Nolan Savatier</h1>
+            <p class="stop-lead">Développeur informatique, en 3e année de BUT Informatique à l'IUT de Laval. En alternance à la DSI du Groupe Gruau jusqu'en août 2027.</p>
+            <p>Je construis des flux de données, des applications web et des outils d'IA. En dehors des cours, mes projets tournent souvent autour de l'IA et des échecs, d'où cette table.</p>
+            <dl class="facts">
+                <div><dt>Formation</dt><dd>BUT Informatique, Bac+3</dd></div>
+                <div><dt>Langues</dt><dd>Français, anglais C1</dd></div>
+                <div><dt>Mobilité</dt><dd>Permis B, véhiculé</dd></div>
+            </dl>
+            <p class="stop-hint">Chaque pièce raconte une partie de mon parcours. Avancez avec la flèche ou les touches ← →.</p>
+        </article>
 
-                <div class="chess-stage" id="chessStage">
-                    <canvas id="chessCanvas" aria-hidden="true"></canvas>
-                </div>
-            </div>
-        </section>
+        <article class="stop" data-piece="a1" aria-labelledby="t-parcours" hidden>
+            <p class="stop-piece"><span aria-hidden="true">♖</span> La tour : elle avance en ligne droite</p>
+            <h2 id="t-parcours">Mon parcours</h2>
+            <ol class="timeline">
+                <li><span>Sept. 2026 - août 2027</span><b>Alternance, développeur middleware</b> Groupe Gruau, Laval</li>
+                <li><span>Avril - juillet 2026</span><b>Stage, développeur IA</b> polaRYSE, Lorient</li>
+                <li><span>2024 - 2027</span><b>BUT Informatique</b> IUT de Laval, parcours Réalisation d'applications</li>
+                <li><span>2024</span><b>Baccalauréat général</b> Spécialités Mathématiques et NSI</li>
+            </ol>
+        </article>
+
+        <article class="stop" data-piece="g1" aria-labelledby="t-polaryse" hidden>
+            <p class="stop-piece"><span aria-hidden="true">♘</span> Le cavalier : il saute les obstacles</p>
+            <h2 id="t-polaryse">Stage chez polaRYSE</h2>
+            <p class="stop-meta">Développeur IA, avril - juillet 2026, Lorient</p>
+            <ul class="bullets">
+                <li>Adapter Whisper, une IA de transcription, au vocabulaire de la voile (LoRA), puis la déployer sur AWS.</li>
+                <li>Construire un outil pour mesurer la qualité des transcriptions et comparer plusieurs services d'IA.</li>
+                <li>Créer un serveur MCP pour publier des articles de blog depuis Claude.</li>
+            </ul>
+            <p class="stop-quote"><b>Ce que j'en retiens :</b> mesurer avant d'affirmer. Je construis l'outil de mesure avant d'optimiser.</p>
+            <ul class="chips"><li>Python</li><li>Whisper</li><li>LoRA</li><li>FastAPI</li><li>AWS</li><li>FastMCP</li></ul>
+        </article>
+
+        <article class="stop" data-piece="b1" aria-labelledby="t-gruau" hidden>
+            <p class="stop-piece"><span aria-hidden="true">♘</span> L'autre cavalier : un nouveau terrain</p>
+            <h2 id="t-gruau">Alternance chez Groupe Gruau</h2>
+            <p class="stop-meta">Développeur middleware, sept. 2026 - août 2027, Laval</p>
+            <ul class="bullets">
+                <li>Développer les flux de données entre les services Commerce et Production.</li>
+                <li>Automatiser l'édition des documents de production et de qualité, imprimés avec le dossier de fabrication.</li>
+            </ul>
+            <p class="stop-quote"><b>Ce que j'en retiens :</b> comprendre le métier avant le code, et modifier l'existant sans rien casser.</p>
+            <ul class="chips"><li>Talend</li><li>Java</li><li>SQL</li><li>Lasernet</li><li>JavaScript</li><li>WebSocket</li></ul>
+        </article>
+
+        <article class="stop" data-piece="d1" aria-labelledby="t-skills" hidden>
+            <p class="stop-piece"><span aria-hidden="true">♕</span> La dame : elle va dans toutes les directions</p>
+            <h2 id="t-skills">Mes compétences</h2>
+            <dl class="skills">
+                <div><dt>Langages</dt><dd>Python, Java, JavaScript, PHP, C, Kotlin</dd></div>
+                <div><dt>Backend</dt><dd>FastAPI, Flask, Django, Symfony, Node.js</dd></div>
+                <div><dt>Frontend</dt><dd>React, HTML, CSS</dd></div>
+                <div><dt>Données</dt><dd>PostgreSQL, MySQL, MongoDB, Talend</dd></div>
+                <div><dt>IA</dt><dd>Whisper, LoRA, YOLOv8, API de LLM</dd></div>
+                <div><dt>Outils</dt><dd>Git, Docker, Linux, AWS, n8n, Figma</dd></div>
+            </dl>
+        </article>
+
+        <article class="stop" data-piece="c4" aria-labelledby="t-projets" hidden>
+            <p class="stop-piece"><span aria-hidden="true">♗</span> Le fou : il avance en diagonale</p>
+            <h2 id="t-projets">Mes projets</h2>
+            <ul class="projects">
+                <li><a href="https://github.com/nolansvt/wildlife-eigencam" target="_blank" rel="noopener">Reconnaissance d'animaux sauvages</a> Une IA qui repère les animaux dans des vidéos et montre sur quoi elle se base.</li>
+                <li><a href="https://github.com/nolansvt/chess-analyzer" target="_blank" rel="noopener">Analyseur de parties d'échecs</a> Analyse mes parties avec Stockfish et explique mes erreurs en français.</li>
+                <li><a href="https://github.com/nolansvt/Quiz-Smart" target="_blank" rel="noopener">Quiz d'anglais adaptatif</a> Fait revenir en priorité les mots que je maîtrise le moins.</li>
+                <li><a href="https://github.com/nolansvt/Morpion-java" target="_blank" rel="noopener">Morpion et Timeline</a> Deux jeux en JavaFX, dont un morpion avec une IA.</li>
+                <li><span>Comparateur d'algorithmes de tri</span> Mesure le temps de chaque tri sur différents jeux de données.</li>
+            </ul>
+        </article>
+
+        <article class="stop" data-piece="e4" aria-labelledby="t-hobbies" hidden>
+            <p class="stop-piece"><span aria-hidden="true">♙</span> Le pion : il avance case par case</p>
+            <h2 id="t-hobbies">En dehors du code</h2>
+            <dl class="facts facts--stack">
+                <div><dt>Sport</dt><dd>Athlétisme pendant 4 ans, musculation et volley-ball</dd></div>
+                <div><dt>Bénévolat</dt><dd>Bénévole aux Restos du Cœur</dd></div>
+                <div><dt>Échecs</dt><dd>Pratique régulière, d'où mon analyseur de parties et cette table</dd></div>
+            </dl>
+        </article>
+
+        <article class="stop" data-piece="e8" aria-labelledby="t-contact" hidden>
+            <p class="stop-piece"><span aria-hidden="true">♚</span> Le roi noir : à vous de jouer</p>
+            <h2 id="t-contact">Me contacter</h2>
+            <p>Pour échanger sur un projet ou une future opportunité.</p>
+            <ul class="contact">
+                <li><a href="mailto:nolan.savatier@outlook.fr">nolan.savatier@outlook.fr</a></li>
+                <li><a href="tel:+33784981258">07 84 98 12 58</a></li>
+                <li><a href="https://github.com/nolansvt" target="_blank" rel="noopener">github.com/nolansvt</a></li>
+            </ul>
+            <p class="stop-meta">Basé à Laval</p>
+        </article>
     </main>
-    <script src="chess-ui.js"></script>
-    <script type="module" src="chess-scene.js"></script>
+
+    <nav class="controls" aria-label="Visite">
+        <ol class="dots" id="dots"></ol>
+        <div class="arrows">
+            <button type="button" class="arrow" id="prev" aria-label="Pièce précédente">←</button>
+            <p class="count" id="count" aria-live="polite">1 / 8</p>
+            <button type="button" class="arrow arrow--next" id="next" aria-label="Pièce suivante">→</button>
+        </div>
+    </nav>
+
+    <script src="js/tour.js?v=1"></script>
+    <script type="module" src="js/main.js?v=1"></script>
 </body>
 </html>
