@@ -1,10 +1,9 @@
-// Rendu « photo » : ombres douces, anticrénelage, ombres de contact,
+// Rendu « photo » : ombres douces, anticrénelage,
 // flou de profondeur sur la pièce choisie, léger halo des lumières et vignettage.
 // Sur téléphone, on garde les ombres et on saute les effets les plus coûteux.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -16,7 +15,7 @@ const BOKEH = { aperture: 0.0016, maxblur: 0.006 };
 
 export function createRenderer(canvas) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.VSMShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -37,13 +36,8 @@ export function createPipeline(renderer, scene, camera) {
         const size = renderer.getSize(new THREE.Vector2());
         const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
         const composer = new EffectComposer(renderer, target);
-        composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+        composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
         composer.addPass(new RenderPass(scene, camera));
-
-        const ao = new GTAOPass(scene, camera, size.x, size.y);
-        ao.updateGtaoMaterial({ radius: 0.8, distanceExponent: 1.6, thickness: 1.2, scale: 1.25 });
-        ao.blendIntensity = 1;
-        composer.addPass(ao);
 
         const bokeh = new BokehPass(scene, camera, { focus: 10, ...BOKEH });
         composer.addPass(bokeh);

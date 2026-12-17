@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=4">
+    <link rel="stylesheet" href="styles.css?v=5">
     <script type="importmap">
         { "imports": {
             "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -17,21 +17,25 @@
     </script>
 </head>
 <body>
+    <header class="bar" id="bar">
+        <a class="brand" href="#intro"><span class="brand-mark">NS</span> <span class="brand-name">Nolan Savatier</span></a>
+        <nav class="bar-nav" aria-label="Sections">
+            <a href="#experiences">Expériences</a>
+            <a href="#projets">Projets</a>
+            <a href="#competences">Compétences</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <a class="bar-cv" href="CV_Nolan_Savatier.pdf" target="_blank" rel="noopener">CV</a>
+    </header>
+
+    <section class="intro" id="intro" aria-label="Présentation sur l'échiquier">
     <div class="scene" id="scene" aria-hidden="true">
         <canvas id="canvas"></canvas>
     </div>
 
-    <header class="bar">
-        <a class="brand" href="./"><span class="brand-mark">NS</span> <span class="brand-name">Nolan Savatier</span></a>
-        <div class="bar-actions">
-            <button type="button" class="bar-link" id="readToggle" aria-pressed="false">Tout lire d'un coup</button>
-            <a class="bar-cv" href="CV_Nolan_Savatier.pdf" target="_blank" rel="noopener">CV</a>
-        </div>
-    </header>
-
     <div class="leader" id="leader" aria-hidden="true"></div>
 
-    <main class="tour" id="tour">
+    <div class="tour" id="tour">
         <article class="stop" data-piece="e1" aria-labelledby="t-moi">
             <p class="stop-piece"><span aria-hidden="true">♔</span> Le roi blanc</p>
             <h1 id="t-moi">Nolan Savatier</h1>
@@ -126,8 +130,9 @@
                 <li><a href="https://github.com/nolansvt" target="_blank" rel="noopener">github.com/nolansvt</a></li>
             </ul>
             <p class="stop-meta">Basé à Laval</p>
+            <a class="stop-cta" href="#experiences">Voir le portfolio en détail</a>
         </article>
-    </main>
+    </div>
 
     <nav class="controls" aria-label="Visite">
         <ol class="dots" id="dots"></ol>
@@ -138,7 +143,222 @@
         </div>
     </nav>
 
-    <script src="js/tour.js?v=4"></script>
-    <script type="module" src="js/main.js?v=4"></script>
+    <a class="scroll-cue" href="#experiences">Portfolio détaillé <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <main class="details" id="details">
+        <section class="block" id="experiences" aria-labelledby="h-xp">
+            <header class="block-head">
+                <p class="block-kicker">Expériences</p>
+                <h2 id="h-xp">Ce que j'ai appris en entreprise</h2>
+                <p class="block-lead">Deux expériences très différentes. Chez polaRYSE, je partais d'une page blanche pour construire des outils d'IA. Chez Groupe Gruau, je fais évoluer un système d'information qui fait déjà tourner des usines.</p>
+            </header>
+
+            <article class="xp" aria-labelledby="h-polaryse">
+                <div class="xp-head">
+                    <p class="xp-when">Stage, avril - juillet 2026, Lorient</p>
+                    <h3 id="h-polaryse">polaRYSE : faire comprendre la voile à une IA</h3>
+                    <p>polaRYSE produit des vidéos sur la course au large. Pour les sous-titrer, l'entreprise utilisait la transcription automatique, mais les modèles généralistes ne connaissent pas le vocabulaire de la voile : ils entendent « bâbord », « galhauban » ou « IMOCA » et écrivent autre chose. Il fallait corriger les sous-titres à la main.</p>
+                </div>
+                <ol class="pipeline" aria-label="Chaîne de traitement mise en place">
+                    <li><b>Audio</b> Débruitage automatique selon le niveau de bruit</li>
+                    <li><b>Transcription</b> Whisper adapté par LoRA, comparé à Gladia</li>
+                    <li><b>Correction</b> Un LLM guidé par un glossaire nautique</li>
+                    <li><b>Mesure</b> Comparaison mot à mot avec des sous-titres de référence</li>
+                </ol>
+                <div class="works">
+                    <section class="work">
+                        <h4>Adapter Whisper au vocabulaire de la voile</h4>
+                        <p>Plutôt que de réentraîner tout le modèle, j'ai utilisé LoRA : on n'entraîne qu'une petite partie des poids, ce qui rend l'adaptation possible sans énorme infrastructure. Le modèle est exposé par une API FastAPI sur AWS. Les transcriptions longues passent par une file d'attente SQS et sont traitées en arrière-plan sur EC2, pour ne pas bloquer l'utilisateur.</p>
+                        <ul class="chips"><li>Python</li><li>Whisper</li><li>LoRA</li><li>FastAPI</li><li>AWS EC2</li><li>AWS SQS</li></ul>
+                    </section>
+                    <section class="work">
+                        <h4>Un outil pour prouver que ça marche</h4>
+                        <p>Dire « c'est mieux » ne suffit pas. J'ai construit une application qui compare une transcription à des sous-titres de référence : taux d'erreur de mots (WER), mots remplacés, ajoutés ou oubliés, et un affichage des différences. Elle teste aussi Gladia avec vocabulaire personnalisé, puis une correction par LLM (Groq ou OpenAI) avec un glossaire de termes comme « spinnaker » ou « Vendée Globe ».</p>
+                        <ul class="chips"><li>Gradio</li><li>jiwer</li><li>Gladia</li><li>Groq</li><li>OpenAI</li></ul>
+                        <a class="text-link" href="https://github.com/nolansvt/SRT-Analyzer" target="_blank" rel="noopener">Voir le code de l'outil sur GitHub</a>
+                    </section>
+                    <section class="work">
+                        <h4>Publier sur le blog en parlant à Claude</h4>
+                        <p>J'ai développé un serveur MCP qui connecte Claude Desktop au blog de l'entreprise : lister, écrire, modifier, publier ou supprimer un article, ajouter une image de couverture. Quelqu'un qui ne code pas peut écrire « publie l'article 4 ». J'ai aussi rédigé le guide d'installation pour qu'il soit utilisable sans moi.</p>
+                        <ul class="chips"><li>FastMCP</li><li>Django</li><li>PostgreSQL</li><li>API REST</li></ul>
+                    </section>
+                </div>
+                <div class="lessons">
+                    <h4>Ce que j'en retiens</h4>
+                    <dl>
+                        <div><dt>Mesurer avant d'affirmer.</dt><dd>Sans jeu de test fixe et sans métrique, impossible de savoir si une modification améliore vraiment les résultats. Je construis maintenant l'outil de mesure avant d'optimiser.</dd></div>
+                        <div><dt>Une IA généraliste ne connaît pas votre métier.</dt><dd>La plus grosse marge de progrès venait du vocabulaire spécifique, pas d'un plus gros modèle.</dd></div>
+                        <div><dt>Prévoir de changer de fournisseur.</dt><dd>Chaque service d'IA est isolé derrière une interface commune : passer de Groq à OpenAI ne change qu'une ligne de configuration.</dd></div>
+                        <div><dt>Penser à la personne qui utilisera l'outil.</dt><dd>Un serveur MCP ne sert à rien si personne ne sait l'installer. La documentation fait partie du livrable.</dd></div>
+                    </dl>
+                </div>
+            </article>
+
+            <article class="xp" aria-labelledby="h-gruau">
+                <div class="xp-head">
+                    <p class="xp-when">Alternance, septembre 2026 - août 2027, Laval</p>
+                    <h3 id="h-gruau">Groupe Gruau : faire dialoguer les services</h3>
+                    <p>Groupe Gruau transforme et aménage des véhicules utilitaires. Derrière chaque véhicule, plusieurs logiciels doivent s'échanger des informations : la commande saisie par le service Commerce doit arriver correctement à la Production. À la DSI, mon rôle de développeur middleware est de construire et de maintenir ces échanges.</p>
+                </div>
+                <div class="works works--two">
+                    <section class="work">
+                        <h4>Les flux de données entre Commerce et Production</h4>
+                        <p>Je développe et maintiens des flux avec Talend : récupérer des données dans un logiciel, les transformer, puis les envoyer dans un autre. Ces flux tournent en production tous les jours. Une erreur ne reste pas dans un terminal : elle se voit dans l'atelier.</p>
+                        <ul class="chips"><li>Talend</li><li>Java</li><li>SQL</li></ul>
+                    </section>
+                    <section class="work">
+                        <h4>Les documents qui s'impriment tout seuls</h4>
+                        <p>J'automatise l'édition des documents de production et de qualité avec Lasernet : ils sont générés et imprimés automatiquement avec le dossier de fabrication, au lieu d'être préparés à la main.</p>
+                        <ul class="chips"><li>Lasernet</li><li>JavaScript</li><li>Python</li><li>WebSocket</li></ul>
+                    </section>
+                </div>
+                <div class="lessons">
+                    <h4>Ce que j'en retiens, pour l'instant</h4>
+                    <dl>
+                        <div><dt>Travailler sur l'existant.</dt><dd>À l'IUT, on part souvent de zéro. En entreprise, il faut d'abord comprendre ce qui tourne déjà, pourquoi c'est construit ainsi, et le modifier sans rien casser.</dd></div>
+                        <div><dt>Comprendre le métier avant le code.</dt><dd>Un flux de données n'a de sens que si je sais ce qu'est une commande, un dossier de fabrication ou un contrôle qualité pour ceux qui les utilisent.</dd></div>
+                        <div><dt>Apprendre les outils d'entreprise.</dt><dd>Talend et Lasernet ne sont pas enseignés en cours. Les prendre en main vite, avec leur documentation et l'aide de l'équipe, fait partie du métier.</dd></div>
+                    </dl>
+                </div>
+            </article>
+
+            <div class="compare" role="table" aria-label="Comparaison du stage et de l'alternance">
+                <div role="row" class="compare-head"><span role="columnheader"></span><span role="columnheader">Stage chez polaRYSE</span><span role="columnheader">Alternance chez Gruau</span></div>
+                <div role="row"><span role="rowheader">Point de départ</span><span role="cell">Une page blanche, un problème à résoudre</span><span role="cell">Un système d'information déjà en production</span></div>
+                <div role="row"><span role="rowheader">Ma priorité</span><span role="cell">Explorer, prototyper, mesurer</span><span role="cell">Fiabilité, ne rien casser</span></div>
+                <div role="row"><span role="rowheader">Les utilisateurs</span><span role="cell">L'équipe qui produit les vidéos et le blog</span><span role="cell">Les services Commerce, Production et Qualité</span></div>
+                <div role="row"><span role="rowheader">Ce que j'ai appris</span><span role="cell">L'IA appliquée, le cloud, l'évaluation</span><span role="cell">L'intégration de données, les outils d'entreprise</span></div>
+            </div>
+        </section>
+
+        <section class="block" id="projets" aria-labelledby="h-projets">
+            <header class="block-head">
+                <p class="block-kicker">Projets</p>
+                <h2 id="h-projets">Ce que je construis sur mon temps libre</h2>
+                <p class="block-lead">Des projets personnels et universitaires, souvent partis d'une passion plutôt que d'un cours. Le code de chacun est sur GitHub.</p>
+            </header>
+
+            <article class="project project--feature">
+                <figure class="project-shot"><img src="https://raw.githubusercontent.com/nolansvt/wildlife-eigencam/main/eigencam_results/elephant_eigencam.jpg" alt="Photo d'éléphant avec la carte de chaleur EigenCAM qui montre les zones utilisées par le modèle" loading="lazy" width="640" height="427"></figure>
+                <div class="project-body">
+                    <p class="project-tag">IA, vision par ordinateur</p>
+                    <h3>Reconnaissance d'animaux sauvages</h3>
+                    <p>Une interface qui détecte les animaux de la faune africaine (éléphants, zèbres, buffles, rhinocéros) dans des images et des vidéos.</p>
+                    <ul class="bullets">
+                        <li><b>Détection</b> des animaux avec YOLOv8.</li>
+                        <li><b>Explication</b> : EigenCAM affiche une carte de chaleur des zones sur lesquelles le modèle s'appuie. On voit s'il regarde vraiment l'animal ou le décor.</li>
+                        <li><b>Suivi</b> d'un même animal d'une image à l'autre dans une vidéo avec ByteTrack.</li>
+                        <li><b>Interface web</b> en Flask pour envoyer une image ou une vidéo.</li>
+                    </ul>
+                    <ul class="chips"><li>Python</li><li>YOLOv8</li><li>EigenCAM</li><li>ByteTrack</li><li>Flask</li></ul>
+                    <a class="text-link" href="https://github.com/nolansvt/wildlife-eigencam" target="_blank" rel="noopener">Voir le code sur GitHub</a>
+                </div>
+            </article>
+
+            <article class="project">
+                <div class="project-body">
+                    <p class="project-tag">IA, échecs</p>
+                    <h3>Analyseur de parties d'échecs</h3>
+                    <p>Je joue beaucoup en ligne, et je voulais comprendre mes erreurs sans passer des heures sur chaque partie.</p>
+                    <ul class="bullets">
+                        <li>Récupère automatiquement mes dernières parties sur <b>Lichess</b> et <b>Chess.com</b> grâce à leurs API publiques.</li>
+                        <li>Analyse chaque coup avec <b>Stockfish</b> pour repérer les erreurs.</li>
+                        <li>Explique les erreurs en langage naturel avec un <b>LLM</b> (Llama 3.1 via Groq).</li>
+                    </ul>
+                    <ul class="chips"><li>Python</li><li>Flask</li><li>Stockfish</li><li>Groq</li><li>API Lichess</li></ul>
+                    <a class="text-link" href="https://github.com/nolansvt/chess-analyzer" target="_blank" rel="noopener">Voir le code sur GitHub</a>
+                </div>
+            </article>
+
+            <article class="project">
+                <figure class="project-shot"><img src="https://raw.githubusercontent.com/nolansvt/Quiz-Smart/main/screenshots/quiz.png" alt="Écran de quiz de vocabulaire anglais-français" loading="lazy"></figure>
+                <div class="project-body">
+                    <p class="project-tag">Web, React</p>
+                    <h3>Quiz d'anglais adaptatif</h3>
+                    <p>Une application de révision de vocabulaire anglais/français : les mots que je maîtrise le moins reviennent plus souvent.</p>
+                    <ul class="bullets">
+                        <li>Chaque mot a un <b>score de 0 à 100</b>, mis à jour après chaque réponse, et le tirage est pondéré par ce score.</li>
+                        <li>Questions dans les deux sens, indices, liste des mots à réviser.</li>
+                        <li>Plusieurs quiz indépendants, import en masse, sauvegarde dans le navigateur.</li>
+                    </ul>
+                    <ul class="chips"><li>React</li><li>Vite</li><li>JavaScript</li></ul>
+                    <a class="text-link" href="https://github.com/nolansvt/Quiz-Smart" target="_blank" rel="noopener">Voir le code sur GitHub</a>
+                </div>
+            </article>
+
+            <article class="project">
+                <figure class="project-shot"><img src="https://raw.githubusercontent.com/nolansvt/Morpion-java/master/screenshots/page_jeu.png" alt="Plateau de jeu du morpion en JavaFX" loading="lazy"></figure>
+                <div class="project-body">
+                    <p class="project-tag">Java, jeux de bureau</p>
+                    <h3>Morpion et Timeline</h3>
+                    <p>Deux jeux de bureau en JavaFX réalisés à l'IUT.</p>
+                    <ul class="bullets">
+                        <li><b>Morpion</b> à deux ou contre une IA à deux niveaux : coups aléatoires, ou IA qui bloque les victoires adverses et vise le centre et les coins.</li>
+                        <li>Symboles personnalisables, scores sur plusieurs manches, animation de victoire, tests JUnit.</li>
+                        <li><b>Timeline</b> fait replacer dans l'ordre des cartes sur l'histoire de l'informatique, avec decks personnalisables et sauvegarde des parties en JSON.</li>
+                    </ul>
+                    <ul class="chips"><li>Java</li><li>JavaFX</li><li>Maven</li><li>JUnit</li><li>Jackson</li></ul>
+                    <a class="text-link" href="https://github.com/nolansvt/Morpion-java" target="_blank" rel="noopener">Voir le Morpion sur GitHub</a>
+                </div>
+            </article>
+
+            <article class="project">
+                <div class="project-body">
+                    <p class="project-tag">Algorithmique</p>
+                    <h3>Comparateur d'algorithmes de tri</h3>
+                    <p>Mesure et compare le temps d'exécution de plusieurs algorithmes de tri (tri à bulles, tri rapide, tri fusion…) sur différents jeux de données, pour voir en pratique ce que la complexité annonce en théorie.</p>
+                    <ul class="chips"><li>Java</li><li>Complexité algorithmique</li></ul>
+                </div>
+            </article>
+        </section>
+
+        <section class="block" id="competences" aria-labelledby="h-skills">
+            <header class="block-head">
+                <p class="block-kicker">Compétences</p>
+                <h2 id="h-skills">Avec quoi je travaille</h2>
+                <p class="block-lead">Les technologies marquées d'un point vert, je les ai utilisées en entreprise.</p>
+            </header>
+            <dl class="skill-grid">
+                <div><dt>Langages</dt><dd><ul class="chips"><li class="pro">Python</li><li class="pro">Java</li><li class="pro">JavaScript</li><li>PHP</li><li>C</li><li>Kotlin</li></ul></dd></div>
+                <div><dt>Backend</dt><dd><ul class="chips"><li class="pro">FastAPI</li><li class="pro">Django</li><li>Flask</li><li>Symfony</li><li>Node.js</li><li>Express</li></ul></dd></div>
+                <div><dt>Frontend</dt><dd><ul class="chips"><li>React</li><li>HTML</li><li>CSS</li><li>Bootstrap</li><li>Three.js</li></ul></dd></div>
+                <div><dt>Données</dt><dd><ul class="chips"><li class="pro">PostgreSQL</li><li class="pro">SQL</li><li class="pro">Talend</li><li>MySQL</li><li>MongoDB</li></ul></dd></div>
+                <div><dt>IA</dt><dd><ul class="chips"><li class="pro">Whisper</li><li class="pro">LoRA</li><li class="pro">API de LLM</li><li>YOLOv8</li><li>Stockfish</li></ul></dd></div>
+                <div><dt>Outils</dt><dd><ul class="chips"><li class="pro">Git</li><li class="pro">AWS</li><li class="pro">FastMCP</li><li class="pro">Lasernet</li><li>Docker</li><li>Linux</li><li>n8n</li><li>Figma</li></ul></dd></div>
+                <div><dt>Méthodes</dt><dd><ul class="chips"><li class="pro">API REST</li><li>UML</li><li>POO</li><li>MVC</li><li>Tests unitaires</li><li>Agile, Scrum</li></ul></dd></div>
+                <div><dt>Langues</dt><dd><ul class="chips"><li>Français, natif</li><li>Anglais, C1</li></ul></dd></div>
+            </dl>
+        </section>
+
+        <section class="block" id="formation" aria-labelledby="h-formation">
+            <header class="block-head">
+                <p class="block-kicker">Formation</p>
+                <h2 id="h-formation">BUT Informatique à l'IUT de Laval</h2>
+                <p class="block-lead">Parcours Réalisation d'applications : conception, développement, validation. Le détail de chaque année et des compétences du référentiel est sur mon portfolio d'école.</p>
+            </header>
+            <ul class="years">
+                <li><a href="https://nolansvt.github.io/but1.html"><b>BUT 1</b> 2024 - 2025</a></li>
+                <li><a href="https://nolansvt.github.io/but2.html"><b>BUT 2</b> 2025 - 2026</a></li>
+                <li><a href="https://nolansvt.github.io/but3.html"><b>BUT 3</b> 2026 - 2027, en alternance</a></li>
+                <li><span><b>Baccalauréat général</b> 2024, spécialités Mathématiques et NSI</span></li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="contact-block" id="contact">
+        <div class="contact-inner">
+            <h2>Une question, un projet, une opportunité ?</h2>
+            <ul class="contact-links">
+                <li><a href="mailto:nolan.savatier@outlook.fr">nolan.savatier@outlook.fr</a></li>
+                <li><a href="tel:+33784981258">07 84 98 12 58</a></li>
+                <li><a href="https://github.com/nolansvt" target="_blank" rel="noopener">github.com/nolansvt</a></li>
+            </ul>
+            <p class="contact-foot">Nolan Savatier, Laval. Site fait main, scène 3D en Three.js.</p>
+        </div>
+    </footer>
+
+    <script src="js/tour.js?v=5"></script>
+    <script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>

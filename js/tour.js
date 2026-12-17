@@ -5,7 +5,8 @@
     const prevButton = document.getElementById('prev');
     const nextButton = document.getElementById('next');
     const counter = document.getElementById('count');
-    const readToggle = document.getElementById('readToggle');
+    const intro = document.getElementById('intro');
+    const bar = document.getElementById('bar');
     const total = stops.length;
     let current = 0;
 
@@ -39,21 +40,17 @@
         current = next;
         render();
         stops[current].scrollTop = 0;
-        if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
         window.dispatchEvent(new CustomEvent('tour:show', { detail: { index: current } }));
     }
 
-    function setReading(reading) {
-        document.body.classList.toggle('reading', reading);
-        readToggle.setAttribute('aria-pressed', String(reading));
-        readToggle.textContent = reading ? 'Revenir à la table' : "Tout lire d'un coup";
-        stops.forEach((stop, i) => { stop.hidden = reading ? false : i !== current; });
-        window.scrollTo(0, 0);
+    // Sans 3D : toutes les fiches s'affichent les unes sous les autres.
+    function setReading() {
+        document.body.classList.add('reading');
+        stops.forEach((stop) => { stop.hidden = false; });
     }
 
     prevButton.addEventListener('click', () => show(current - 1));
     nextButton.addEventListener('click', () => show(current + 1));
-    readToggle.addEventListener('click', () => setReading(!document.body.classList.contains('reading')));
 
     // Clic sur une pièce dans la scène 3D.
     window.addEventListener('tour:select', (event) => show(event.detail.index));
@@ -61,6 +58,8 @@
     document.addEventListener('keydown', (event) => {
         if (document.body.classList.contains('reading')) return;
         if (event.altKey || event.ctrlKey || event.metaKey) return;
+        // Les flèches ne pilotent la visite que si l'intro est à l'écran.
+        if (intro.getBoundingClientRect().bottom < window.innerHeight * 0.5) return;
         if (event.key === 'ArrowRight') show(current + 1);
         else if (event.key === 'ArrowLeft') show(current - 1);
         else return;
@@ -70,8 +69,13 @@
     // Sans 3D, la page passe d'elle-même en mode lecture.
     window.addEventListener('tour:no3d', () => {
         document.body.classList.add('no3d');
-        setReading(true);
+        setReading();
     });
+
+    // La barre du haut prend un fond une fois l'intro passée.
+    const updateBar = () => bar.classList.toggle('bar--solid', intro.getBoundingClientRect().bottom < 80);
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
 
     window.tourState = { get current() { return current; }, pieces: stops.map((s) => s.dataset.piece) };
     render();

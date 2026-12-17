@@ -294,7 +294,7 @@ function buildLamp(scene) {
     spot.position.copy(head.clone().addScaledVector(direction, 1.1));
     spot.target.position.copy(aim);
     spot.castShadow = true;
-    spot.shadow.mapSize.set(1024, 1024);
+    spot.shadow.mapSize.set(512, 512);
     spot.shadow.bias = -0.0004;
     spot.shadow.normalBias = 0.03;
     spot.shadow.radius = 6;
@@ -320,12 +320,12 @@ function buildLights(scene) {
     sun.position.set(-20, 30, -32);
     sun.target.position.set(0, 0, 3);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 100 });
     sun.shadow.bias = -0.0003;
     sun.shadow.normalBias = 0.025;
     sun.shadow.radius = 10;
-    sun.shadow.blurSamples = 20;
+    sun.shadow.blurSamples = 10;
     scene.add(sun, sun.target);
 }
 

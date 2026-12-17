@@ -51,14 +51,17 @@ function drawLeader(leader, fromX, fromY, toX, toY) {
 
 // Place la bulle à côté de la pièce (ordinateur) ou en bas de l'écran (téléphone).
 function createBubblePlacer(tour, leader) {
-    return function place(anchorX, anchorY, width, height) {
+    // Coordonnées relatives à l'intro (origin), qui peut avoir défilé.
+    return function place(anchorX, anchorY, width, height, origin) {
         const box = tour.getBoundingClientRect();
         if (width < DESKTOP_MIN_WIDTH) {
-            const tailX = clamp(anchorX - box.left, 28, box.width - 28);
-            tour.dataset.side = anchorY < box.top ? 'below' : 'none';
+            const boxLeft = box.left - origin.left;
+            const boxTop = box.top - origin.top;
+            const tailX = clamp(anchorX - boxLeft, 28, box.width - 28);
+            tour.dataset.side = anchorY < boxTop ? 'below' : 'none';
             tour.style.setProperty('--tail-x', `${tailX}px`);
             tour.style.transform = '';
-            drawLeader(leader, anchorX, anchorY, box.left + tailX, box.top - 12);
+            drawLeader(leader, anchorX, anchorY, boxLeft + tailX, boxTop - 12);
             return;
         }
         const fitsRight = anchorX + BUBBLE_GAP + box.width < width - SCREEN_MARGIN;
@@ -192,33 +195,51 @@ async function start() {
         return node ? node.userData.step : -1;
     }
     canvas.addEventListener('pointermove', (event) => {
-        hovered = stepAt(event);
+        const next = stepAt(event);
+        if (next !== hovered) dirty = true;
+        hovered = next;
         canvas.style.cursor = hovered >= 0 ? 'pointer' : '';
     });
-    canvas.addEventListener('pointerleave', () => { hovered = -1; });
+    canvas.addEventListener('pointerleave', () => { hovered = -1; dirty = true; });
     canvas.addEventListener('click', (event) => {
         const step = stepAt(event);
         if (step >= 0) window.dispatchEvent(new CustomEvent('tour:select', { detail: { index: step } }));
     });
 
+    // On ne dessine que si la scène est à l'écran et que quelque chose bouge.
     let visible = true;
-    document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
+    let onScreen = true;
+    let dirty = true;
+    document.addEventListener('visibilitychange', () => { visible = !document.hidden; dirty = true; });
+    new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; dirty = true; }).observe(sceneBox);
+    window.addEventListener('tour:show', () => { dirty = true; });
+    window.addEventListener('resize', () => { dirty = true; });
 
     const clock = new THREE.Clock();
     const anchor = new THREE.Vector3();
     const focusPoint = new THREE.Vector3();
 
-    function animatePieces(ease, time) {
+    // Renvoie true tant qu'une pièce est encore en train de monter ou descendre.
+    function animatePieces(ease) {
+        let moving = false;
         tourPieces.forEach((piece, index) => {
             const isSelected = index === selected;
             const lift = isSelected ? LIFT_SELECTED : index === hovered ? LIFT_HOVER : 0;
+            if (Math.abs(lift - piece.userData.lift) > 0.002) moving = true;
             piece.userData.lift += (lift - piece.userData.lift) * ease;
             piece.position.y = piece.userData.baseY + piece.userData.lift;
             const glow = isSelected ? 0.06 : index === hovered ? 0.04 : 0;
             const material = piece.userData.material;
             material.emissiveIntensity += (glow - material.emissiveIntensity) * ease;
         });
-        ringMaterial.opacity = reduceMotion ? 0.85 : 0.65 + Math.sin(time * 2.4) * 0.25;
+        return moving;
+    }
+
+    function cameraMoving() {
+        return rig.target.distanceTo(goal.target) > 0.002
+            || Math.abs(goal.theta - rig.theta) > 0.0005
+            || Math.abs(goal.phi - rig.phi) > 0.0005
+            || Math.abs(goal.radius - rig.radius) > 0.005;
     }
 
     function updateBubble() {
@@ -228,21 +249,25 @@ async function start() {
         anchor.project(camera);
         const width = sceneBox.clientWidth;
         const height = sceneBox.clientHeight;
-        placeBubble((anchor.x * 0.5 + 0.5) * width, (-anchor.y * 0.5 + 0.5) * height, width, height);
+        placeBubble((anchor.x * 0.5 + 0.5) * width, (-anchor.y * 0.5 + 0.5) * height, width, height, sceneBox.getBoundingClientRect());
     }
 
     function frame() {
         requestAnimationFrame(frame);
         const dt = Math.min(clock.getDelta(), 0.1);
-        if (!visible || document.body.classList.contains('reading')) return;
+        if (!visible || !onScreen || document.body.classList.contains('reading')) return;
         const ease = reduceMotion ? 1 : 1 - Math.pow(0.035, dt);
+        const moving = cameraMoving();
+        const piecesMoving = animatePieces(ease);
+        if (!moving && !piecesMoving && !dirty) return;
+        dirty = false;
 
         rig.target.lerp(goal.target, ease);
         rig.theta += (goal.theta - rig.theta) * ease;
         rig.phi += (goal.phi - rig.phi) * ease;
         rig.radius += (goal.radius - rig.radius) * ease;
 
-        const theta = rig.theta + (reduceMotion ? 0 : Math.sin(clock.elapsedTime * 0.25) * 0.03);
+        const theta = rig.theta;
         camera.position.set(
             rig.target.x + rig.radius * Math.sin(rig.phi) * Math.sin(theta),
             rig.target.y + rig.radius * Math.cos(rig.phi),
@@ -250,7 +275,6 @@ async function start() {
         );
         camera.lookAt(rig.target);
 
-        animatePieces(ease, clock.elapsedTime);
         pipeline.setFocus(camera.position.distanceTo(focusPoint.copy(rig.target)));
         pipeline.render();
         updateBubble();
