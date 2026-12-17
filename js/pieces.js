@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 
 const PALETTE = {
-    lightSquare: 0xeef0ec,
-    darkSquare: 0x5b6f8e,
-    frame: 0x2a2320,
-    white: 0xf4f2ee,
-    black: 0x1d2433,
+    lightSquare: 0xe9e6df,
+    darkSquare: 0x4d6283,
+    frame: 0x3a2a20,
+    white: 0xf1ece2,
+    black: 0x161b26,
 };
 
 // Position après 1.e4 e5 2.Fc4 Cc6 : une ouverture italienne qui commence.
@@ -55,13 +55,16 @@ export function legalMoves(type, color, square, occupancy) {
     return moves;
 }
 
+// Profil de révolution lissé par une courbe, pour des pièces tournées comme du vrai bois.
 function lathe(profile, material) {
-    const points = profile.map(([radius, height]) => new THREE.Vector2(radius, height));
-    return new THREE.Mesh(new THREE.LatheGeometry(points, 36), material);
+    const curve = new THREE.SplineCurve(profile.map(([radius, height]) => new THREE.Vector2(radius, height)));
+    const points = curve.getPoints(profile.length * 8)
+        .map((point) => new THREE.Vector2(Math.max(0, point.x), Math.max(0, point.y)));
+    return new THREE.Mesh(new THREE.LatheGeometry(points, 64), material);
 }
 
 function ball(radius, y, material, scaleY = 1) {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 16), material);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 40, 28), material);
     mesh.position.y = y;
     mesh.scale.y = scaleY;
     return mesh;
@@ -109,7 +112,7 @@ const BUILDERS = {
         const outline = [[-0.22, 0], [0.2, 0], [0.12, 0.25], [0.16, 0.42], [0.34, 0.52], [0.36, 0.62], [0.2, 0.78], [0.06, 0.86], [0.02, 0.95], [-0.06, 0.84], [-0.18, 0.74], [-0.24, 0.5]];
         const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
         const head = new THREE.Mesh(
-            new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 }),
+            new THREE.ExtrudeGeometry(shape, { depth: 0.2, curveSegments: 24, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 5 }),
             m,
         );
         head.position.set(0, 0.26, -0.11);
@@ -118,10 +121,13 @@ const BUILDERS = {
 };
 
 function buildPiece(type, color) {
-    const material = new THREE.MeshStandardMaterial({
+    // Bois verni : une couche brillante par-dessus une base plus mate.
+    const material = new THREE.MeshPhysicalMaterial({
         color: color === 'white' ? PALETTE.white : PALETTE.black,
-        roughness: color === 'white' ? 0.5 : 0.35,
-        metalness: 0.05,
+        roughness: color === 'white' ? 0.42 : 0.3,
+        clearcoat: 0.8,
+        clearcoatRoughness: 0.18,
+        sheen: color === 'white' ? 0.3 : 0,
         emissive: 0x2450e6,
         emissiveIntensity: 0,
     });
@@ -139,8 +145,8 @@ function buildPiece(type, color) {
 
 export function buildChessSet() {
     const board = new THREE.Group();
-    const light = new THREE.MeshStandardMaterial({ color: PALETTE.lightSquare, roughness: 0.7 });
-    const dark = new THREE.MeshStandardMaterial({ color: PALETTE.darkSquare, roughness: 0.7 });
+    const light = new THREE.MeshPhysicalMaterial({ color: PALETTE.lightSquare, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.25 });
+    const dark = new THREE.MeshPhysicalMaterial({ color: PALETTE.darkSquare, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.25 });
     const squareGeometry = new THREE.BoxGeometry(1, 0.12, 1);
     for (let file = 0; file < 8; file += 1) {
         for (let rank = 0; rank < 8; rank += 1) {
@@ -152,7 +158,7 @@ export function buildChessSet() {
     }
     const frame = new THREE.Mesh(
         new THREE.BoxGeometry(9, 0.3, 9),
-        new THREE.MeshStandardMaterial({ color: PALETTE.frame, roughness: 0.45 }),
+        new THREE.MeshPhysicalMaterial({ color: PALETTE.frame, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.2 }),
     );
     frame.position.y = -0.1;
     frame.castShadow = true;

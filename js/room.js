@@ -89,7 +89,7 @@ function buildTable() {
     const group = new THREE.Group();
     const wood = woodTexture(COLORS.table, { streaks: 90 });
     wood.repeat.set(1, 1);
-    const material = standard(0xffffff, 0.55, { map: wood });
+    const material = new THREE.MeshPhysicalMaterial({ map: wood, roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.3 });
     const top = mesh(new THREE.BoxGeometry(TABLE.width, TABLE.thickness, TABLE.depth), material);
     top.position.y = TABLE_TOP_Y - TABLE.thickness / 2;
     group.add(top);
@@ -241,20 +241,21 @@ function buildProps() {
 }
 
 function buildLights(scene) {
-    scene.add(new THREE.HemisphereLight(0xf3f6ff, 0x8d7660, 1.3));
+    scene.add(new THREE.HemisphereLight(0xf3f6ff, 0x8d7660, 0.45));
 
     // Lumière du jour qui entre par la fenêtre.
-    const sun = new THREE.DirectionalLight(0xfff6ea, 2.6);
+    const sun = new THREE.DirectionalLight(0xfff3e2, 2.4);
     sun.position.set(-14, 26, -16);
     sun.target.position.set(0, 0, 2);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.radius = 6;
     Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 });
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.02;
     scene.add(sun, sun.target);
 
-    const fill = new THREE.DirectionalLight(0xdfe6ff, 0.6);
+    const fill = new THREE.DirectionalLight(0xdfe6ff, 0.35);
     fill.position.set(12, 14, 20);
     scene.add(fill);
 }
