@@ -20,6 +20,7 @@ const VIEWS = [
     { theta: 0.75, phi: 1.02, radius: 10 },
     { theta: -0.55, phi: 1.0, radius: 10 },
     { theta: 0.65, phi: 1.04, radius: 10 },
+    { theta: -0.6, phi: 1.0, radius: 10 },
     { theta: 0.2, phi: 1.0, radius: 10.5 },
     { theta: 0.55, phi: 1.02, radius: 10 },
     { theta: -0.35, phi: 1.04, radius: 9.5 },

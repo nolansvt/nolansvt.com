@@ -345,6 +345,31 @@ img { display: block; max-width: 100%; height: auto; }
 .compare [role="rowheader"] { font-weight: 700; }
 .compare [role="cell"] { color: var(--muted); }
 
+/* App en production : fond sombre, pour la distinguer des autres projets */
+.product { display: grid; gap: 2rem; padding: clamp(1.5rem, 4vw, 2.75rem); border-radius: 22px; background: var(--ink); color: #fff; }
+.product p, .product-history li { color: rgba(255, 255, 255, 0.78); }
+.product-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.25rem; align-items: center; }
+.product-intro { display: grid; justify-items: start; gap: 0.9rem; }
+.product .product-tag { padding: 0.25rem 0.75rem; border-radius: 999px; background: #c9f2e6; color: #07483f; font-weight: 700; font-size: 0.92rem; }
+.product h3 { font-family: var(--font-heading); font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.product h4 { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
+.product-link { padding: 0.7rem 1.2rem; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
+.product-link:hover { background: #dbe4ff; }
+.product :focus-visible { outline-color: #9db4ff; }
+.product-shot { border-radius: 14px; overflow: hidden; }
+.product-shot img { width: 100%; }
+.product-facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1rem 2rem; padding: 1.25rem 0; border-block: 1px solid rgba(255, 255, 255, 0.16); }
+.product-facts dt { font-size: 0.92rem; color: rgba(255, 255, 255, 0.7); }
+.product-facts dd { font-family: var(--font-heading); font-weight: 700; font-size: 1.15rem; }
+.product-works { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.product-works section { display: grid; align-content: start; gap: 0.5rem; }
+.product-history { display: grid; gap: 1rem; }
+.product-history ol { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.product-history li { padding-top: 0.9rem; border-top: 3px solid #5b7dff; font-size: 0.98rem; line-height: 1.45; }
+.product-history b { display: block; color: #fff; font-family: var(--font-heading); font-size: 1.3rem; }
+.product-history time { display: block; margin-bottom: 0.35rem; color: #b9c8ff; font-weight: 600; font-size: 0.92rem; }
+.product .chips li { background: rgba(255, 255, 255, 0.12); }
+
 /* Projets */
 .project { display: grid; grid-template-columns: 1fr; gap: 2rem; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 22px; background: #fff; }
 .project + .project { margin-top: 1.25rem; }
@@ -392,6 +417,8 @@ body.reading .tour::before, body.reading .stop-hint { display: none !important; 
 /* ---------- Tablette ---------- */
 @media (max-width: 1100px) {
   .works { grid-template-columns: 1fr; }
+  .product-works { grid-template-columns: 1fr; gap: 1.25rem; }
+  .product-facts, .product-history ol { grid-template-columns: repeat(2, 1fr); }
   .pipeline { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -426,7 +453,7 @@ body.reading .tour::before, body.reading .stop-hint { display: none !important; 
     border-top: 1px solid var(--line);
   }
   .dots { background: transparent; padding: 0; gap: 0; }
-  .dots button { width: 1.8rem; height: 1.8rem; font-size: 1rem; }
+  .dots button { width: 1.6rem; height: 1.6rem; font-size: 1rem; }
   .arrows { gap: 0.4rem; }
   .count, .scroll-cue { display: none; }
   .arrow { width: 2.8rem; height: 2.8rem; box-shadow: none; }
@@ -436,6 +463,7 @@ body.reading .tour::before, body.reading .stop-hint { display: none !important; 
   .block { padding-top: 4rem; }
   .pipeline, .works--two, .lessons dl { grid-template-columns: 1fr; }
   .project:has(.project-shot) { grid-template-columns: 1fr; }
+  .product-top { grid-template-columns: 1fr; }
   .compare > div { grid-template-columns: 1fr; gap: 0.25rem; padding: 1rem 1.25rem; }
   .compare > .compare-head { display: none; }
   .compare [role="cell"]:nth-child(2)::before { content: "polaRYSE : "; font-weight: 700; color: var(--ink); }
@@ -450,12 +478,13 @@ body.reading .tour::before, body.reading .stop-hint { display: none !important; 
 }
 
 @media (max-width: 480px) {
+  .product-history ol { grid-template-columns: 1fr; gap: 1.1rem; }
   .brand-name { display: none; }
   .brand { padding: 0.35rem; }
 }
 
 /* Très petit téléphone : le compteur remplace les pièces, pour garder les flèches à l'écran. */
-@media (max-width: 360px) {
+@media (max-width: 374px) {
   .dots { display: none; }
   .count { display: block; order: -1; }
   .arrows { width: 100%; justify-content: flex-end; }
@@ -482,6 +511,7 @@ body.reading .tour::before, body.reading .stop-hint { display: none !important; 
   .details { padding: 0; }
   .block { padding: 1.5rem 0; }
   .work, .project, .lessons, .skill-grid > div { break-inside: avoid; }
-  .contact-block { background: none; color: #000; }
+  .contact-block, .product { background: none; color: #000; }
+  .product p, .product-history li, .product-history b, .product-history time, .product-facts dt { color: #333; }
   .contact-foot, .contact-lead { color: #333; }
 }
