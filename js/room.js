@@ -316,7 +316,7 @@ function buildLights(scene) {
     scene.add(skyLight);
 
     // Soleil qui passe par la fenêtre : il porte les ombres principales.
-    const sun = new THREE.DirectionalLight(0xfff0dc, 2.6);
+    const sun = new THREE.DirectionalLight(0xfff0dc, 2.1);
     sun.position.set(-20, 30, -32);
     sun.target.position.set(0, 0, 3);
     sun.castShadow = true;

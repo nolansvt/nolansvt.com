@@ -9,6 +9,10 @@ const DESKTOP_MIN_WIDTH = 900;
 const BUBBLE_GAP = 56;             // espace entre la pièce et sa bulle, en pixels
 const SCREEN_MARGIN = 20;
 const BAR_HEIGHT = 72;
+const OVERVIEW_MARGIN = 48;
+const SHADOW_EVERY = 4;
+const BLUR_FADE_SECONDS = 0.4;
+const SHORT_SCREEN = 860;           // en dessous, les commandes tiennent sur une ligne (voir styles.css)
 
 // Point de vue de chaque étape, autour de la pièce : angle horizontal, hauteur, distance.
 const VIEWS = [
@@ -24,6 +28,9 @@ const VIEWS = [
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+
+// Place réservée aux commandes en bas de l'écran.
+const bottomSpace = (height) => (height <= SHORT_SCREEN ? 92 : 130);
 
 function giveUp(reason, error) {
     console.warn(`Table 3D indisponible (${reason}) :`, error);
@@ -45,6 +52,7 @@ async function loadModules() {
 function drawLeader(leader, fromX, fromY, toX, toY) {
     const length = Math.hypot(toX - fromX, toY - fromY);
     const angle = Math.atan2(toY - fromY, toX - fromX);
+    leader.style.opacity = '1';
     leader.style.width = `${Math.max(0, length)}px`;
     leader.style.transform = `translate(${fromX}px, ${fromY}px) rotate(${angle}rad)`;
 }
@@ -52,7 +60,7 @@ function drawLeader(leader, fromX, fromY, toX, toY) {
 // Place la bulle à côté de la pièce (ordinateur) ou en bas de l'écran (téléphone).
 function createBubblePlacer(tour, leader) {
     // Coordonnées relatives à l'intro (origin), qui peut avoir défilé.
-    return function place(anchorX, anchorY, width, height, origin) {
+    return function place(anchorX, anchorY, width, height, origin, isOverview) {
         const box = tour.getBoundingClientRect();
         if (width < DESKTOP_MIN_WIDTH) {
             const boxLeft = box.left - origin.left;
@@ -64,9 +72,18 @@ function createBubblePlacer(tour, leader) {
             drawLeader(leader, anchorX, anchorY, boxLeft + tailX, boxTop - 12);
             return;
         }
+        // Vue d'ensemble : la fiche va au bord droit pour laisser voir l'échiquier.
+        if (isOverview) {
+            const left = Math.round(width - box.width - OVERVIEW_MARGIN);
+            const top = Math.round(clamp((height - box.height) * 0.4, BAR_HEIGHT + SCREEN_MARGIN, height - box.height - bottomSpace(height)));
+            tour.dataset.side = 'none';
+            tour.style.transform = `translate(${left}px, ${top}px)`;
+            leader.style.opacity = '0';
+            return;
+        }
         const fitsRight = anchorX + BUBBLE_GAP + box.width < width - SCREEN_MARGIN;
         const left = fitsRight ? anchorX + BUBBLE_GAP : anchorX - BUBBLE_GAP - box.width;
-        const top = clamp(anchorY - box.height * 0.35, BAR_HEIGHT + SCREEN_MARGIN, height - box.height - 130);
+        const top = clamp(anchorY - box.height * 0.35, BAR_HEIGHT + SCREEN_MARGIN, height - box.height - bottomSpace(height));
         tour.dataset.side = fitsRight ? 'right' : 'left';
         tour.style.setProperty('--tail-y', `${clamp(anchorY - top, 28, box.height - 28)}px`);
         const finalLeft = Math.round(Math.max(SCREEN_MARGIN, left));
@@ -76,7 +93,11 @@ function createBubblePlacer(tour, leader) {
     };
 }
 
+// Laisse le navigateur afficher la page avant un calcul lourd.
+const nextPaint = () => new Promise((resolve) => { setTimeout(resolve, 30); });
+
 async function start() {
+    await nextPaint();
     let m;
     try {
         m = await loadModules();
@@ -103,6 +124,7 @@ async function start() {
     scene.environment = pmrem.fromScene(new m.RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.3;
 
+    await nextPaint();
     const { board, pieces, occupancy } = chess.buildChessSet();
     board.position.set(BOARD_OFFSET.x, room.TABLE_TOP_Y + 0.38, BOARD_OFFSET.z);
     board.rotation.y = BOARD_TILT;
@@ -210,6 +232,9 @@ async function start() {
     let visible = true;
     let onScreen = true;
     let dirty = true;
+    let shadowsStale = true;
+    let frameCount = 0;
+    let blur = 0;
     document.addEventListener('visibilitychange', () => { visible = !document.hidden; dirty = true; });
     new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; dirty = true; }).observe(sceneBox);
     window.addEventListener('tour:show', () => { dirty = true; });
@@ -249,7 +274,7 @@ async function start() {
         anchor.project(camera);
         const width = sceneBox.clientWidth;
         const height = sceneBox.clientHeight;
-        placeBubble((anchor.x * 0.5 + 0.5) * width, (-anchor.y * 0.5 + 0.5) * height, width, height, sceneBox.getBoundingClientRect());
+        placeBubble((anchor.x * 0.5 + 0.5) * width, (-anchor.y * 0.5 + 0.5) * height, width, height, sceneBox.getBoundingClientRect(), selected === 0);
     }
 
     function frame() {
@@ -259,8 +284,17 @@ async function start() {
         const ease = reduceMotion ? 1 : 1 - Math.pow(0.035, dt);
         const moving = cameraMoving();
         const piecesMoving = animatePieces(ease);
-        if (!moving && !piecesMoving && !dirty) return;
+        // Le flou de profondeur, coûteux, revient en douceur une fois la caméra arrêtée.
+        const settling = !moving && blur < 1;
+        if (!moving && !piecesMoving && !settling && !dirty) return;
         dirty = false;
+        blur = moving ? 0 : Math.min(1, blur + dt / BLUR_FADE_SECONDS);
+        pipeline.setBlur(blur);
+        // Ombres : une image sur quatre pendant que les pièces bougent, puis une dernière à l'arrêt.
+        const shadowsDue = piecesMoving ? frameCount % SHADOW_EVERY === 0 : shadowsStale;
+        if (shadowsDue) renderer.shadowMap.needsUpdate = true;
+        shadowsStale = piecesMoving;
+        frameCount += 1;
 
         rig.target.lerp(goal.target, ease);
         rig.theta += (goal.theta - rig.theta) * ease;
@@ -279,9 +313,10 @@ async function start() {
         pipeline.render();
         updateBubble();
     }
+    await pipeline.compile();
     frame();
     sceneBox.classList.add('scene--ready');
     document.body.classList.add('has3d');
 }
 
-start();
+start().catch((error) => giveUp('scène', error));
