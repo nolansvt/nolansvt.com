@@ -6,12 +6,13 @@ const BOARD_OFFSET = { x: 0.6, z: 0.8 };
 const LIFT_SELECTED = 0.35;
 const LIFT_HOVER = 0.12;
 const DESKTOP_MIN_WIDTH = 900;
-const BUBBLE_GAP = 56;             // espace entre la pièce et sa bulle, en pixels
+const BUBBLE_GAP = 84;             // espace entre la pièce et sa bulle, en pixels
 const SCREEN_MARGIN = 20;
 const BAR_HEIGHT = 72;
 const OVERVIEW_MARGIN = 48;
 const SHADOW_EVERY = 4;
 const BLUR_FADE_SECONDS = 0.4;
+const LEADER_SNAP = 40;             // distance, en pixels, à laquelle le trait apparaît en fin de trajet
 const SHORT_SCREEN = 860;           // en dessous, les commandes tiennent sur une ligne (voir styles.css)
 
 // Point de vue de chaque étape, autour de la pièce : angle horizontal, hauteur, distance.
@@ -50,48 +51,46 @@ async function loadModules() {
 }
 
 // Trait qui relie la pièce (point de départ) au bord de la bulle.
-function drawLeader(leader, fromX, fromY, toX, toY) {
-    const length = Math.hypot(toX - fromX, toY - fromY);
-    const angle = Math.atan2(toY - fromY, toX - fromX);
-    leader.style.opacity = '1';
-    leader.style.width = `${Math.max(0, length)}px`;
-    leader.style.transform = `translate(${fromX}px, ${fromY}px) rotate(${angle}rad)`;
+function drawLeader(leader, from, to) {
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    const angle = Math.atan2(to.y - from.y, to.x - from.x);
+    leader.style.width = `${length}px`;
+    leader.style.transform = `translate(${from.x}px, ${from.y}px) rotate(${angle}rad)`;
 }
 
 // Place la bulle à côté de la pièce (ordinateur) ou en bas de l'écran (téléphone).
-function createBubblePlacer(tour, leader) {
-    // Coordonnées relatives à l'intro (origin), qui peut avoir défilé.
-    return function place(anchorX, anchorY, width, height, origin, isOverview) {
-        const box = tour.getBoundingClientRect();
-        if (width < DESKTOP_MIN_WIDTH) {
-            const boxLeft = box.left - origin.left;
-            const boxTop = box.top - origin.top;
-            const tailX = clamp(anchorX - boxLeft, 28, box.width - 28);
-            tour.dataset.side = anchorY < boxTop ? 'below' : 'none';
-            tour.style.setProperty('--tail-x', `${tailX}px`);
-            tour.style.transform = '';
-            drawLeader(leader, anchorX, anchorY, boxLeft + tailX, boxTop - 12);
-            return;
-        }
-        // Vue d'ensemble : la fiche va au bord droit pour laisser voir l'échiquier.
-        if (isOverview) {
-            const left = Math.round(width - box.width - OVERVIEW_MARGIN);
-            const top = Math.round(clamp((height - box.height) * 0.4, BAR_HEIGHT + SCREEN_MARGIN, height - box.height - bottomSpace(height)));
-            tour.dataset.side = 'none';
-            tour.style.transform = `translate(${left}px, ${top}px)`;
-            leader.style.opacity = '0';
-            return;
-        }
-        const fitsRight = anchorX + BUBBLE_GAP + box.width < width - SCREEN_MARGIN;
-        const left = fitsRight ? anchorX + BUBBLE_GAP : anchorX - BUBBLE_GAP - box.width;
-        const top = clamp(anchorY - box.height * 0.35, BAR_HEIGHT + SCREEN_MARGIN, height - box.height - bottomSpace(height));
-        tour.dataset.side = fitsRight ? 'right' : 'left';
-        tour.style.setProperty('--tail-y', `${clamp(anchorY - top, 28, box.height - 28)}px`);
-        const finalLeft = Math.round(Math.max(SCREEN_MARGIN, left));
-        tour.style.transform = `translate(${finalLeft}px, ${Math.round(top)}px)`;
-        const tailY = clamp(anchorY - top, 28, box.height - 28);
-        drawLeader(leader, anchorX, anchorY, fitsRight ? finalLeft - 12 : finalLeft + box.width + 12, top + tailY);
-    };
+// anchor : position de la pièce une fois la caméra arrivée, pour que la bulle ne bouge pas en route.
+// Renvoie le point où le trait touche la bulle, ou null s'il n'y a pas de trait.
+function placeBubble(tour, anchor, width, height, origin, isOverview) {
+    const box = tour.getBoundingClientRect();
+    if (width < DESKTOP_MIN_WIDTH) {
+        const boxLeft = box.left - origin.left;
+        const boxTop = box.top - origin.top;
+        const tailX = clamp(anchor.x - boxLeft, 28, box.width - 28);
+        const isAbove = anchor.y < boxTop;
+        tour.dataset.side = isAbove ? 'below' : 'none';
+        tour.style.setProperty('--tail-x', `${tailX}px`);
+        tour.style.transform = '';
+        return isAbove ? { x: boxLeft + tailX, y: boxTop - 12 } : null;
+    }
+    const lowest = height - box.height - bottomSpace(height);
+    // Vue d'ensemble : la fiche va au bord droit pour laisser voir l'échiquier.
+    if (isOverview) {
+        const left = Math.round(width - box.width - OVERVIEW_MARGIN);
+        const top = Math.round(clamp((height - box.height) * 0.4, BAR_HEIGHT + SCREEN_MARGIN, lowest));
+        tour.dataset.side = 'none';
+        tour.style.transform = `translate(${left}px, ${top}px)`;
+        return null;
+    }
+    const fitsRight = anchor.x + BUBBLE_GAP + box.width < width - SCREEN_MARGIN;
+    const wanted = fitsRight ? anchor.x + BUBBLE_GAP : anchor.x - BUBBLE_GAP - box.width;
+    const left = Math.round(Math.max(SCREEN_MARGIN, wanted));
+    const top = Math.round(clamp(anchor.y - box.height * 0.35, BAR_HEIGHT + SCREEN_MARGIN, lowest));
+    const tailY = clamp(anchor.y - top, 28, box.height - 28);
+    tour.dataset.side = fitsRight ? 'right' : 'left';
+    tour.style.setProperty('--tail-y', `${tailY}px`);
+    tour.style.transform = `translate(${left}px, ${top}px)`;
+    return { x: fitsRight ? left - 12 : left + box.width + 12, y: top + tailY };
 }
 
 // Laisse le navigateur afficher la page avant un calcul lourd.
@@ -152,11 +151,23 @@ async function start() {
 
     const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 200);
     const pipeline = m.render.createPipeline(renderer, scene, camera);
-    const placeBubble = createBubblePlacer(tour, document.getElementById('leader'));
+    const leader = document.getElementById('leader');
+    const goalCamera = camera.clone();
     const rig = { target: new THREE.Vector3(), theta: 0, phi: 0, radius: 0 };
     const goal = { target: new THREE.Vector3(), theta: 0, phi: 0, radius: 0 };
     let selected = 0;
     let hovered = -1;
+
+    // On ne dessine que si la scène est à l'écran et que quelque chose bouge.
+    let ready = false;
+    let visible = true;
+    let onScreen = true;
+    let dirty = true;
+    let shadowsStale = true;
+    let frameCount = 0;
+    let blur = 0;
+    let goalAnchor = { x: 0, y: 0 };  // place finale de la pièce à l'écran
+    let leaderEnd = null;             // point où le trait touche la bulle
 
     function pieceFocus(index) {
         if (index === 0) return board.localToWorld(new THREE.Vector3(0, 0.2, 0.5));
@@ -193,18 +204,23 @@ async function start() {
         if (!width || !height) return;
         renderer.setSize(width, height, false);
         pipeline.setSize(width, height);
+        dirty = true;
         camera.aspect = width / height;
         // On décale l'image pour laisser la place à la bulle :
         // la pièce passe à gauche sur ordinateur, en haut sur téléphone.
         if (width >= DESKTOP_MIN_WIDTH) camera.setViewOffset(width, height, width * 0.12, 0, width, height);
         else camera.setViewOffset(width, height, 0, height * 0.2, width, height);
         camera.updateProjectionMatrix();
-        select(selected, { instant: rig.radius === 0 });
+        select(selected, { instant: true });
+        layoutBubble();
+        // Changer la taille vide le canvas : on redessine tout de suite, sinon la 3D disparaît.
+        if (ready) draw();
     }
-    new ResizeObserver(resize).observe(sceneBox);
-    resize();
 
-    window.addEventListener('tour:show', (event) => select(event.detail.index));
+    window.addEventListener('tour:show', (event) => {
+        select(event.detail.index);
+        layoutBubble();
+    });
 
     // Survol et clic sur les pièces de la visite.
     const raycaster = new THREE.Raycaster();
@@ -229,21 +245,13 @@ async function start() {
         if (step >= 0) window.dispatchEvent(new CustomEvent('tour:select', { detail: { index: step } }));
     });
 
-    // On ne dessine que si la scène est à l'écran et que quelque chose bouge.
-    let visible = true;
-    let onScreen = true;
-    let dirty = true;
-    let shadowsStale = true;
-    let frameCount = 0;
-    let blur = 0;
     document.addEventListener('visibilitychange', () => { visible = !document.hidden; dirty = true; });
     new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; dirty = true; }).observe(sceneBox);
     window.addEventListener('tour:show', () => { dirty = true; });
-    window.addEventListener('resize', () => { dirty = true; });
+    // Sans contexte graphique (mise en veille, pilote relancé), on passe aux fiches seules.
+    canvas.addEventListener('webglcontextlost', (event) => giveUp('contexte perdu', event));
 
     const clock = new THREE.Clock();
-    const anchor = new THREE.Vector3();
-    const focusPoint = new THREE.Vector3();
 
     // Renvoie true tant qu'une pièce est encore en train de monter ou descendre.
     function animatePieces(ease) {
@@ -268,14 +276,48 @@ async function start() {
             || Math.abs(goal.radius - rig.radius) > 0.005;
     }
 
-    function updateBubble() {
+    function placeCamera(target, pose) {
+        target.position.set(
+            pose.target.x + pose.radius * Math.sin(pose.phi) * Math.sin(pose.theta),
+            pose.target.y + pose.radius * Math.cos(pose.phi),
+            pose.target.z + pose.radius * Math.sin(pose.phi) * Math.cos(pose.theta),
+        );
+        target.lookAt(pose.target);
+        target.updateMatrixWorld();
+    }
+
+    // Position à l'écran du haut de la pièce choisie, vue par la caméra donnée.
+    function pieceOnScreen(viewer, lift) {
         const piece = tourPieces[selected];
-        anchor.set(0, 1.1, 0);
-        piece.localToWorld(anchor);
-        anchor.project(camera);
-        const width = sceneBox.clientWidth;
-        const height = sceneBox.clientHeight;
-        placeBubble((anchor.x * 0.5 + 0.5) * width, (-anchor.y * 0.5 + 0.5) * height, width, height, sceneBox.getBoundingClientRect(), selected === 0);
+        const top = new THREE.Vector3(0, 1.1 * piece.scale.y, 0)
+            .add(piece.position)
+            .setY(piece.userData.baseY + lift + 1.1 * piece.scale.y);
+        const point = board.localToWorld(top).project(viewer);
+        return { x: (point.x * 0.5 + 0.5) * sceneBox.clientWidth, y: (-point.y * 0.5 + 0.5) * sceneBox.clientHeight };
+    }
+
+    // Place la bulle une seule fois, là où la pièce sera à la fin du trajet.
+    function layoutBubble() {
+        goalCamera.copy(camera);
+        placeCamera(goalCamera, goal);
+        goalAnchor = pieceOnScreen(goalCamera, LIFT_SELECTED);
+        leaderEnd = placeBubble(tour, goalAnchor, sceneBox.clientWidth, sceneBox.clientHeight, sceneBox.getBoundingClientRect(), selected === 0);
+        dirty = true;
+    }
+
+    function updateLeader() {
+        const now = pieceOnScreen(camera, tourPieces[selected].userData.lift);
+        const arrived = Math.hypot(now.x - goalAnchor.x, now.y - goalAnchor.y) < LEADER_SNAP;
+        const shown = Boolean(leaderEnd) && arrived;
+        leader.style.opacity = shown ? '1' : '0';
+        if (shown) drawLeader(leader, now, leaderEnd);
+    }
+
+    function draw() {
+        placeCamera(camera, rig);
+        pipeline.setFocus(camera.position.distanceTo(rig.target));
+        pipeline.render();
+        updateLeader();
     }
 
     function frame() {
@@ -302,22 +344,19 @@ async function start() {
         rig.phi += (goal.phi - rig.phi) * ease;
         rig.radius += (goal.radius - rig.radius) * ease;
 
-        const theta = rig.theta;
-        camera.position.set(
-            rig.target.x + rig.radius * Math.sin(rig.phi) * Math.sin(theta),
-            rig.target.y + rig.radius * Math.cos(rig.phi),
-            rig.target.z + rig.radius * Math.sin(rig.phi) * Math.cos(theta),
-        );
-        camera.lookAt(rig.target);
-
-        pipeline.setFocus(camera.position.distanceTo(focusPoint.copy(rig.target)));
-        pipeline.render();
-        updateBubble();
+        draw();
     }
+
+    resize();
     await pipeline.compile();
-    frame();
-    sceneBox.classList.add('scene--ready');
     document.body.classList.add('has3d');
+    sceneBox.classList.add('scene--ready');
+    resize();
+    ready = true;
+    frame();
+    new ResizeObserver(resize).observe(sceneBox);
+    // La fiche change de taille (police chargée, autre étape) : on la replace.
+    new ResizeObserver(layoutBubble).observe(tour);
 }
 
 start().catch((error) => giveUp('scène', error));
