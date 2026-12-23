@@ -37,7 +37,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=16">
+    <link rel="stylesheet" href="styles.css?v=17">
     <script type="importmap">
         { "imports": {
             "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -118,7 +118,7 @@
             <ul class="bullets">
                 <li>Développer les flux de données entre les services Commerce et Production.</li>
                 <li>Automatiser l'édition des documents de production et de qualité, imprimés avec le dossier de fabrication.</li>
-                <li>Livrer en équipe agile, avec des chaînes CI/CD sur Azure DevOps.</li>
+                <li>Travailler en sprints, avec des chaînes CI/CD sur Azure DevOps.</li>
             </ul>
             <p class="stop-quote"><b>Ce que j'en retiens :</b> comprendre le métier avant le code, et modifier l'existant sans rien casser.</p>
             <ul class="chips"><li>Talend</li><li>Java</li><li>SQL</li><li>Lasernet</li><li>JavaScript</li><li>Azure DevOps</li></ul>
@@ -227,9 +227,9 @@
                         <ul class="chips"><li>Lasernet</li><li>JavaScript</li><li>Python</li><li>WebSocket</li></ul>
                     </section>
                     <section class="work">
-                        <h4>Livrer en équipe, avec Azure DevOps</h4>
-                        <p>Je travaille dans une équipe qui suit une méthode agile. L'intégration et le déploiement passent par des chaînes CI/CD sur Azure DevOps.</p>
-                        <ul class="chips"><li>Azure DevOps</li><li>CI/CD</li><li>Agile</li></ul>
+                        <h4>Livrer en équipe, sprint après sprint</h4>
+                        <p>L'équipe travaille en agile : un point quotidien (daily), des sprints, et une revue à la fin de chacun. Les demandes sont écrites sous forme de user stories dans Azure DevOps, où des chaînes CI/CD gèrent aussi l'intégration et le déploiement.</p>
+                        <ul class="chips"><li>Azure DevOps</li><li>CI/CD</li><li>Sprints</li><li>User stories</li></ul>
                     </section>
                 </div>
                 <div class="lessons">
@@ -301,6 +301,12 @@
                     <figure class="product-shot"><img src="images/boring-notch.webp" alt="Le panneau de Boring Notch ouvert sous l'encoche, avec des fichiers en attente et une note" loading="lazy" width="1286" height="804"></figure>
                 </div>
 
+                <div class="product-live" id="live" hidden>
+                    <p><b id="live-downloads"></b> téléchargements</p>
+                    <p><b id="live-countries"></b> pays</p>
+                    <p class="product-live-note">Chiffres App Store au <time id="live-date"></time>, lus en direct sur mon tableau de bord.</p>
+                </div>
+
                 <dl class="product-facts">
                     <div><dt>Versions publiées</dt><dd>4 en deux mois</dd></div>
                     <div><dt>Langues</dt><dd>15</dd></div>
@@ -344,6 +350,7 @@
             </header>
 
             <article class="project">
+                <figure class="project-shot"><img src="images/animaux-sauvages.webp" alt="Un buffle reconnu par le modèle avec 94 % de confiance, puis la même photo couverte d'une carte de chaleur : le rouge est concentré sur le poitrail et le corps" loading="lazy" width="994" height="1086"><figcaption>En haut, le buffle est reconnu avec 94 % de confiance. En bas, les zones qui ont le plus compté : le modèle regarde l'animal, pas l'herbe.</figcaption></figure>
                 <div class="project-body">
                     <p class="project-tag">Projet personnel, vision par ordinateur</p>
                     <h3>Reconnaissance d'animaux sauvages</h3>
@@ -473,7 +480,8 @@
         </div>
     </footer>
 
-    <script src="js/tour.js?v=16"></script>
-    <script type="module" src="js/main.js?v=16"></script>
+    <script src="js/tour.js?v=17"></script>
+    <script src="js/live.js?v=17" defer></script>
+    <script type="module" src="js/main.js?v=17"></script>
 </body>
 </html>
